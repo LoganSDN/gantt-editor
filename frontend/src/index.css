@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme variables (RGB channels for Tailwind opacity support) ─────────── */
+:root,
+.theme-dark {
+  color-scheme: dark;
+  --bg-base: 13 15 20;
+  --bg-card: 22 27 39;
+  --bg-elevated: 30 37 56;
+  --fg: 255 255 255;
+  --line: 255 255 255;
+  --primary: 99 102 241;
+  --primary-hover: 79 70 229;
+  --secondary: 139 92 246;
+  --accent: 6 182 212;
+  --success: 16 185 129;
+  --warning: 245 158 11;
+  --danger: 244 63 94;
+}
+
+.theme-light {
+  color-scheme: light;
+  --bg-base: 248 250 252;
+  --bg-card: 255 255 255;
+  --bg-elevated: 241 245 249;
+  --fg: 15 23 42;
+  --line: 0 0 0;
+  --primary: 99 102 241;
+  --primary-hover: 79 70 229;
+  --secondary: 139 92 246;
+  --accent: 6 182 212;
+  --success: 16 185 129;
+  --warning: 245 158 11;
+  --danger: 244 63 94;
+}
+
+.theme-solarized {
+  color-scheme: dark;
+  --bg-base: 0 43 54;
+  --bg-card: 7 54 66;
+  --bg-elevated: 8 63 79;
+  --fg: 131 148 150;
+  --line: 131 148 150;
+  --primary: 38 139 210;
+  --primary-hover: 30 110 170;
+  --secondary: 108 113 196;
+  --accent: 42 161 152;
+  --success: 133 153 0;
+  --warning: 181 137 0;
+  --danger: 220 50 47;
+}
+
+.theme-owl {
+  color-scheme: dark;
+  --bg-base: 1 22 39;
+  --bg-card: 1 17 29;
+  --bg-elevated: 13 32 53;
+  --fg: 214 222 235;
+  --line: 214 222 235;
+  --primary: 130 170 255;
+  --primary-hover: 100 140 220;
+  --secondary: 199 146 234;
+  --accent: 127 219 202;
+  --success: 173 219 103;
+  --warning: 255 203 107;
+  --danger: 255 88 116;
+}
+
+.theme-nord {
+  color-scheme: dark;
+  --bg-base: 35 38 49;
+  --bg-card: 46 52 64;
+  --bg-elevated: 59 66 82;
+  --fg: 236 239 244;
+  --line: 236 239 244;
+  --primary: 136 192 208;
+  --primary-hover: 100 160 180;
+  --secondary: 180 142 173;
+  --accent: 143 188 187;
+  --success: 163 190 140;
+  --warning: 235 203 139;
+  --danger: 191 97 106;
+}
+
+/* ── Base styles ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: rgb(var(--bg-base));
+  color: rgb(var(--fg));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--fg) / 0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--fg) / 0.22); }
+
+/* Input styles */
+.input-field {
+  @apply w-full rounded-md px-3 py-2 text-sm outline-none transition-colors;
+  background: rgb(var(--bg-elevated));
+  border: 1px solid rgb(var(--line) / 0.1);
+  color: rgb(var(--fg));
+}
+.input-field:focus {
+  border-color: rgb(var(--primary) / 0.6);
+  box-shadow: 0 0 0 2px rgb(var(--primary) / 0.15);
+}
+
+input[type="date"].input-field::-webkit-calendar-picker-indicator {
+  filter: invert(0.6);
+  cursor: pointer;
+}
+.theme-light input[type="date"].input-field::-webkit-calendar-picker-indicator {
+  filter: invert(0.3);
+}
+
+input[type="color"] { padding: 0; border: none; outline: none; cursor: pointer; background: none; }
+
+* {
+  transition-property: background-color, border-color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
