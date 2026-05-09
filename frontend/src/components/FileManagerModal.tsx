@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { X, Search, Trash2, FolderOpen, Upload, Download } from 'lucide-react';
 import { FileInfo, GanttProject } from '../types/gantt';
+import { parseGanttFile } from '../utils/parseGantt';
 import { t } from '../i18n';
 
 interface Props {
@@ -52,18 +53,25 @@ export const FileManagerModal: React.FC<Props> = ({
     setDeleting(null);
   };
 
+  const [importError, setImportError] = useState<string | null>(null);
+
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     const reader = new FileReader();
     reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target?.result as string) as GanttProject;
-        onImportLocal(data);
-        onClose();
-      } catch {
-        alert('Fichier .gantt invalide');
+      const raw = ev.target?.result as string;
+      const result = parseGanttFile(raw);
+      if (!result.ok) {
+        setImportError(result.error);
+        return;
       }
+      if (result.warnings.length > 0) {
+        console.warn('[GanttEditor] Import warnings:', result.warnings);
+      }
+      onImportLocal(result.project);
+      onClose();
     };
     reader.readAsText(file);
   };
@@ -161,6 +169,21 @@ export const FileManagerModal: React.FC<Props> = ({
             onChange={handleImport}
           />
         </div>
+
+        {/* Import error */}
+        {importError && (
+          <div
+            className="mx-6 mt-3 flex items-start gap-2.5 px-3 py-2.5 rounded-lg text-xs"
+            style={{
+              background: 'rgb(var(--danger) / 0.1)',
+              border: '1px solid rgb(var(--danger) / 0.25)',
+              color: 'rgb(var(--danger))',
+            }}
+          >
+            <span className="flex-1">⚠ {importError}</span>
+            <button onClick={() => setImportError(null)} className="opacity-60 hover:opacity-100">✕</button>
+          </div>
+        )}
 
         {/* File list */}
         <div className="flex-1 overflow-y-auto px-6 py-3">

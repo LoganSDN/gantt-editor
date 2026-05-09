@@ -76,9 +76,28 @@ const STYLES: StyleDef[] = [
     value: 'neon',
     label: t.styleNeon,
     preview: (
-      <div style={{ width: 64, height: 14, borderRadius: 4,
-        background: PREVIEW_COLOR,
+      <div style={{ width: 64, height: 14, borderRadius: 4, background: PREVIEW_COLOR,
         boxShadow: `0 0 7px rgba(99,102,241,0.8), 0 0 16px rgba(99,102,241,0.4)` }} />
+    ),
+  },
+  {
+    value: 'sketchy',
+    label: t.styleSketchy,
+    preview: (
+      <div style={{ width: 64, height: 14, background: PREVIEW_COLOR,
+        borderRadius: '4px 3px 5px 3px / 3px 5px 3px 4px',
+        border: `2px solid #4338ca`,
+        boxShadow: '2px 2px 0 #3730a3' }} />
+    ),
+  },
+  {
+    value: 'shadow3d',
+    label: t.styleShadow3d,
+    preview: (
+      <div style={{ width: 64, height: 14, borderRadius: 3,
+        background: `linear-gradient(to bottom, #818cf8 0%, ${PREVIEW_COLOR} 45%, #4338ca 100%)`,
+        border: '1px solid #3730a3',
+        boxShadow: '3px 3px 0 #312e81' }} />
     ),
   },
 ];

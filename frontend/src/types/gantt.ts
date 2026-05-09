@@ -27,7 +27,7 @@ export interface GanttProject {
 
 export type ViewMode = 'planned' | 'actual' | 'comparison';
 export type ZoomLevel = 'day' | 'week' | 'month' | 'quarter';
-export type BarStyle = 'rounded' | 'flat' | 'pill' | 'gradient' | 'outline' | 'striped' | 'glossy' | 'neon';
+export type BarStyle = 'rounded' | 'flat' | 'pill' | 'gradient' | 'outline' | 'striped' | 'glossy' | 'neon' | 'sketchy' | 'shadow3d';
 
 export interface FileInfo {
   filename: string;
@@ -41,4 +41,4 @@ export interface Toast {
   type: 'success' | 'error' | 'info';
 }
 
-export type Theme = 'dark' | 'light' | 'solarized' | 'owl' | 'nord';
+export type Theme = 'dark' | 'light' | 'solarized' | 'owl' | 'nord' | 'dracula' | 'monokai' | 'rosepine' | 'catppuccin';

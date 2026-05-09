@@ -59,6 +59,30 @@ const PALETTES: Record<Theme, Palette> = {
     line: 'rgba(236,239,244,0.10)', lineFaint: 'rgba(236,239,244,0.055)',
     stripe: 'rgba(236,239,244,0.022)', danger: '#bf616a',
   },
+  dracula: {
+    card: '#21222c', elevated: '#30323e',
+    fg: '#f8f8f2', fgMuted: 'rgba(248,248,242,0.65)', fgSubtle: 'rgba(248,248,242,0.38)',
+    line: 'rgba(248,248,242,0.10)', lineFaint: 'rgba(248,248,242,0.055)',
+    stripe: 'rgba(248,248,242,0.022)', danger: '#ff5555',
+  },
+  monokai: {
+    card: '#2f3022', elevated: '#393a32',
+    fg: '#f8f8f2', fgMuted: 'rgba(248,248,242,0.65)', fgSubtle: 'rgba(248,248,242,0.38)',
+    line: 'rgba(248,248,242,0.10)', lineFaint: 'rgba(248,248,242,0.055)',
+    stripe: 'rgba(248,248,242,0.022)', danger: '#f92672',
+  },
+  rosepine: {
+    card: '#1f1d2e', elevated: '#26233a',
+    fg: '#e0def4', fgMuted: 'rgba(224,222,244,0.65)', fgSubtle: 'rgba(224,222,244,0.38)',
+    line: 'rgba(224,222,244,0.10)', lineFaint: 'rgba(224,222,244,0.055)',
+    stripe: 'rgba(224,222,244,0.022)', danger: '#eb6f92',
+  },
+  catppuccin: {
+    card: '#24243a', elevated: '#31324a',
+    fg: '#cdd6f4', fgMuted: 'rgba(205,214,244,0.65)', fgSubtle: 'rgba(205,214,244,0.38)',
+    line: 'rgba(205,214,244,0.10)', lineFaint: 'rgba(205,214,244,0.055)',
+    stripe: 'rgba(205,214,244,0.022)', danger: '#f38ba8',
+  },
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

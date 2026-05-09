@@ -20,6 +20,10 @@ interface Props {
   zoom: ZoomLevel;
   onSelectTask: (id: string | null) => void;
   onUpdateTask: (id: string, partial: Partial<GanttTask>) => void;
+  onDeleteTask: (id: string) => void;
+  onDuplicateTask: (id: string) => void;
+  onMoveTask: (id: string, dir: 'up' | 'down') => void;
+  onAddSubtask: (parentId: string) => void;
   collapsedIds: Set<string>;
   ganttRef?: React.RefObject<HTMLDivElement>;
   projectBarStyle: import('../../types/gantt').BarStyle;
@@ -29,6 +33,7 @@ interface Props {
 
 export const GanttChart: React.FC<Props> = ({
   project, selectedTaskId, viewMode, zoom, onSelectTask, onUpdateTask,
+  onDeleteTask, onDuplicateTask, onMoveTask, onAddSubtask,
   collapsedIds, ganttRef, projectBarStyle, autoMilestone, scrollToTodayTrigger,
 }) => {
   const [chartZoom, setChartZoom] = useState(1);
@@ -201,6 +206,11 @@ export const GanttChart: React.FC<Props> = ({
                 projectBarStyle={projectBarStyle}
                 autoMilestone={autoMilestone}
                 onUpdate={onUpdateTask}
+                onDelete={onDeleteTask}
+                onDuplicate={onDuplicateTask}
+                onMoveUp={id => onMoveTask(id, 'up')}
+                onMoveDown={id => onMoveTask(id, 'down')}
+                onAddSubtask={onAddSubtask}
                 isSelected={task.id === selectedTaskId}
               />
             </GanttRow>

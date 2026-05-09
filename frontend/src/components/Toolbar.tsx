@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   BarChart2, FilePlus, FolderOpen, Download, ChevronDown, Palette, Sun, Moon, Sliders, Undo2, Redo2,
-  CalendarCheck, Check, Loader2,
+  CalendarCheck, Check, Loader2, Maximize2, HelpCircle,
 } from 'lucide-react';
 import { ViewMode, ZoomLevel, Theme, BarStyle } from '../types/gantt';
 import { t } from '../i18n';
@@ -34,6 +34,8 @@ interface Props {
   onUndo: () => void;
   onRedo: () => void;
   onScrollToToday: () => void;
+  onFullscreen: () => void;
+  onTutorial: () => void;
 }
 
 export const Toolbar: React.FC<Props> = (props) => {
@@ -42,6 +44,7 @@ export const Toolbar: React.FC<Props> = (props) => {
     canUndo, canRedo, saveStatus, totalProgress,
     onNew, onOpen, onSaveAs, onExportOpen, onRename,
     onViewMode, onZoom, onTheme, onBarStyle, onAutoMilestone, onUndo, onRedo, onScrollToToday,
+    onFullscreen, onTutorial,
   } = props;
 
   const [editingName, setEditingName] = useState(false);
@@ -92,6 +95,10 @@ export const Toolbar: React.FC<Props> = (props) => {
     { value: 'solarized', label: t.themeSolarized, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#268bd2' }} /> },
     { value: 'owl', label: t.themeOwl, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#82aaff' }} /> },
     { value: 'nord', label: t.themeNord, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#88c0d0' }} /> },
+    { value: 'dracula', label: t.themeDracula, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#bd93f9' }} /> },
+    { value: 'monokai', label: t.themeMonokai, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#f92672' }} /> },
+    { value: 'rosepine', label: t.themeRosepine, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#c4a7e7' }} /> },
+    { value: 'catppuccin', label: t.themeCatppuccin, icon: <div className="w-3 h-3 rounded-full" style={{ background: '#cba6f7' }} /> },
   ];
 
   const currentZoomLabel = zoomOptions.find(z => z.value === zoom)?.label ?? zoom;
@@ -283,6 +290,10 @@ export const Toolbar: React.FC<Props> = (props) => {
           />
         )}
       </div>
+
+      {/* Fullscreen + Tutorial */}
+      <TBtn onClick={onFullscreen} title="Plein écran (F11)"><Maximize2 className="w-4 h-4" /></TBtn>
+      <TBtn onClick={onTutorial} title="Aide / À propos"><HelpCircle className="w-4 h-4" /></TBtn>
 
       {/* Theme picker */}
       <div className="relative" ref={themeRef}>

@@ -149,6 +149,18 @@ export function useGantt() {
     return newTask.id;
   }, [mutate]);
 
+  const duplicateTask = useCallback((id: string) => {
+    mutate(p => {
+      const idx = p.tasks.findIndex(t => t.id === id);
+      if (idx === -1) return p;
+      const src = p.tasks[idx];
+      const clone: GanttTask = { ...src, id: uuidv4(), name: src.name + ' (copie)', dependencies: [] };
+      const tasks = [...p.tasks];
+      tasks.splice(idx + 1, 0, clone);
+      return { ...p, tasks };
+    });
+  }, [mutate]);
+
   const reorderTasks = useCallback((newTasks: GanttTask[]) => {
     mutate(p => ({ ...p, tasks: newTasks }));
   }, [mutate]);
@@ -198,10 +210,10 @@ export function useGantt() {
     mutate(p => ({ ...p, ...partial }));
   }, [mutate]);
 
-  const newProject = useCallback(() => {
+  const newProject = useCallback((name = 'Nouveau projet') => {
     const p: GanttProject = {
       id: uuidv4(),
-      name: 'Nouveau projet',
+      name,
       description: '',
       tasks: [],
       barStyle: 'rounded',
@@ -223,6 +235,7 @@ export function useGantt() {
     addTask,
     updateTask,
     deleteTask,
+    duplicateTask,
     moveTask,
     reorderTasks,
     undo,
@@ -231,6 +244,6 @@ export function useGantt() {
     exportProject,
     updateProjectMeta,
     updateProjectStyle,
-    newProject,
+    newProject: newProject as (name?: string) => void,
   };
 }

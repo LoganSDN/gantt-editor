@@ -3,16 +3,18 @@ import { X, Trash2 } from 'lucide-react';
 import { GanttTask, BarStyle } from '../types/gantt';
 import { TASK_COLORS } from '../utils/colors';
 import { t } from '../i18n';
+import { DateRangePicker } from './DateRangePicker';
 
 interface Props {
   task: GanttTask;
   allTasks: GanttTask[];
+  width: number;
   onUpdate: (id: string, partial: Partial<GanttTask>) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
 }
 
-export const TaskForm: React.FC<Props> = ({ task, allTasks, onUpdate, onDelete, onClose }) => {
+export const TaskForm: React.FC<Props> = ({ task, allTasks, width, onUpdate, onDelete, onClose }) => {
   // Local state only for text fields (name, notes) to show typing in progress
   const [name, setName] = useState(task.name);
   const [notes, setNotes] = useState(task.notes ?? '');
@@ -53,8 +55,8 @@ export const TaskForm: React.FC<Props> = ({ task, allTasks, onUpdate, onDelete, 
 
   return (
     <div
-      className="w-[320px] flex-shrink-0 flex flex-col overflow-hidden"
-      style={{ background: 'rgb(var(--bg-card))', borderLeft: '1px solid rgb(var(--line) / 0.1)' }}
+      className="flex-shrink-0 flex flex-col overflow-hidden"
+      style={{ width, background: 'rgb(var(--bg-card))', borderLeft: '1px solid rgb(var(--line) / 0.1)' }}
     >
       {/* Header */}
       <div
@@ -106,41 +108,26 @@ export const TaskForm: React.FC<Props> = ({ task, allTasks, onUpdate, onDelete, 
         </Field>
 
         {/* Planned dates */}
-        <div className="space-y-2">
-          <label className="text-xs font-medium text-fg/50 uppercase tracking-wider">Prévisionnel</label>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label={t.dateDebutPrev}>
-              <input
-                type="date"
-                className="input-field"
-                value={task.planned.start}
-                onChange={e => update({ planned: { ...task.planned, start: e.target.value } })}
-              />
-            </Field>
-            <Field label={t.dateFinPrev}>
-              <input
-                type="date"
-                className="input-field"
-                value={task.planned.end}
-                onChange={e => update({ planned: { ...task.planned, end: e.target.value } })}
-              />
-            </Field>
-          </div>
-        </div>
+        <Field label="Prévisionnel">
+          <DateRangePicker
+            start={task.planned.start}
+            end={task.planned.end}
+            onChange={(s, e) => update({ planned: { start: s, end: e } })}
+          />
+        </Field>
 
         {/* Actual dates */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-fg/50 uppercase tracking-wider">Réel</label>
-            {!task.actual && (
+            <label className="text-xs font-medium text-fg/50">Réel</label>
+            {!task.actual ? (
               <button
                 onClick={() => update({ actual: { start: task.planned.start, end: task.planned.end } })}
                 className="text-xs text-accent hover:text-accent/80 transition-colors"
               >
-                + Ajouter réel
+                + Ajouter
               </button>
-            )}
-            {task.actual && (
+            ) : (
               <button
                 onClick={() => update({ actual: undefined })}
                 className="text-xs text-danger hover:text-danger/80 transition-colors"
@@ -150,24 +137,11 @@ export const TaskForm: React.FC<Props> = ({ task, allTasks, onUpdate, onDelete, 
             )}
           </div>
           {task.actual && (
-            <div className="grid grid-cols-2 gap-2">
-              <Field label={t.dateDebutReel}>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={task.actual.start}
-                  onChange={e => update({ actual: { ...task.actual!, start: e.target.value } })}
-                />
-              </Field>
-              <Field label={t.dateFinReel}>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={task.actual.end}
-                  onChange={e => update({ actual: { ...task.actual!, end: e.target.value } })}
-                />
-              </Field>
-            </div>
+            <DateRangePicker
+              start={task.actual.start}
+              end={task.actual.end}
+              onChange={(s, e) => update({ actual: { start: s, end: e } })}
+            />
           )}
         </div>
 
@@ -204,6 +178,8 @@ export const TaskForm: React.FC<Props> = ({ task, allTasks, onUpdate, onDelete, 
             <option value="striped">{t.styleZebre}</option>
             <option value="glossy">{t.styleBrillant}</option>
             <option value="neon">{t.styleNeon}</option>
+            <option value="sketchy">{t.styleSketchy}</option>
+            <option value="shadow3d">{t.styleShadow3d}</option>
           </select>
         </Field>
 

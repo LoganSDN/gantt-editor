@@ -1,6 +1,7 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { Plus, Trash2, ChevronRight, ChevronDown, GripVertical } from 'lucide-react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { Plus, Trash2, ChevronRight, ChevronDown, GripVertical, Copy, ArrowUp, ArrowDown, Pencil } from 'lucide-react';
 import { GanttTask } from '../types/gantt';
+import { ContextMenu, ContextMenuItem } from './ContextMenu';
 import { t } from '../i18n';
 
 const ROW_HEIGHT = 48;
@@ -9,16 +10,19 @@ interface Props {
   tasks: GanttTask[];
   selectedTaskId: string | null;
   collapsedIds: Set<string>;
+  width: number;
+  pendingEditId: string | null;
+  onPendingEditClear: () => void;
   onSelectTask: (id: string | null) => void;
   onAddTask: (parentId?: string) => void;
   onDeleteTask: (id: string) => void;
   onUpdateTask: (id: string, partial: Partial<GanttTask>) => void;
+  onDuplicate: (id: string) => void;
+  onMoveTask: (id: string, dir: 'up' | 'down') => void;
   onToggleCollapse: (id: string) => void;
   onReorderTasks: (tasks: GanttTask[]) => void;
 }
 
-// Returns the full subtree rooted at taskId (inclusive), in DFS order,
-// preserving original array ordering for children.
 function getSubtree(tasks: GanttTask[], taskId: string): GanttTask[] {
   const result: GanttTask[] = [];
   function walk(id: string) {
@@ -31,20 +35,6 @@ function getSubtree(tasks: GanttTask[], taskId: string): GanttTask[] {
   return result;
 }
 
-// Builds the visible ordered list (depth-first, respecting collapsed state)
-function buildVisibleList(tasks: GanttTask[], collapsedIds: Set<string>): GanttTask[] {
-  const result: GanttTask[] = [];
-  function walk(parentId?: string) {
-    tasks.filter(t => t.parentId === parentId).forEach(t => {
-      result.push(t);
-      if (!collapsedIds.has(t.id)) walk(t.id);
-    });
-  }
-  walk(undefined);
-  return result;
-}
-
-// Move dragId's subtree before/after targetId in the flat tasks array
 function reorder(
   tasks: GanttTask[],
   dragId: string,
@@ -64,21 +54,36 @@ export const Sidebar: React.FC<Props> = ({
   tasks,
   selectedTaskId,
   collapsedIds,
+  width,
+  pendingEditId,
+  onPendingEditClear,
   onSelectTask,
   onAddTask,
   onDeleteTask,
   onUpdateTask,
+  onDuplicate,
+  onMoveTask,
   onToggleCollapse,
   onReorderTasks,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editVal, setEditVal] = useState('');
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string | null } | null>(null);
 
-  // Drag state — using state so indicator re-renders
+  // Auto-enter rename mode when a new task is created externally (via keyboard shortcut, etc.)
+  useEffect(() => {
+    if (!pendingEditId) return;
+    const task = tasks.find(t => t.id === pendingEditId);
+    if (task) {
+      setEditingId(task.id);
+      setEditVal(task.name);
+      onPendingEditClear();
+    }
+  }, [pendingEditId, tasks, onPendingEditClear]);
+
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{ id: string; position: 'before' | 'after' } | null>(null);
-  const dragCounter = useRef(0); // tracks nested dragenter/dragleave
 
   const handleStartEdit = (task: GanttTask) => {
     setEditingId(task.id);
@@ -93,7 +98,6 @@ export const Sidebar: React.FC<Props> = ({
   const handleDragStart = useCallback((e: React.DragEvent, id: string) => {
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', id);
-    // Delay so the ghost image is captured before opacity changes
     requestAnimationFrame(() => setDragId(id));
   }, []);
 
@@ -108,7 +112,6 @@ export const Sidebar: React.FC<Props> = ({
   }, []);
 
   const handleDragLeave = useCallback(() => {
-    // Only clear when fully leaving the list area; individual row leave is noisy
     setDropTarget(null);
   }, []);
 
@@ -116,7 +119,6 @@ export const Sidebar: React.FC<Props> = ({
     e.preventDefault();
     const sourceId = e.dataTransfer.getData('text/plain');
     if (!sourceId || sourceId === targetId) { resetDrag(); return; }
-    // Prevent dropping a parent onto one of its own descendants
     const subtreeIds = new Set(getSubtree(tasks, sourceId).map(t => t.id));
     if (subtreeIds.has(targetId)) { resetDrag(); return; }
     onReorderTasks(reorder(tasks, sourceId, targetId, position));
@@ -127,6 +129,56 @@ export const Sidebar: React.FC<Props> = ({
     setDragId(null);
     setDropTarget(null);
   };
+
+  const openContextMenu = (e: React.MouseEvent, taskId: string | null) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCtxMenu({ x: e.clientX, y: e.clientY, taskId });
+  };
+
+  const emptyAreaMenuItems: ContextMenuItem[] = [
+    {
+      label: 'Nouvelle tâche  [N]',
+      icon: <Plus className="w-3.5 h-3.5" />,
+      action: () => onAddTask(),
+    },
+  ];
+
+  const buildMenuItems = (task: GanttTask): ContextMenuItem[] => [
+    {
+      label: 'Renommer',
+      icon: <Pencil className="w-3.5 h-3.5" />,
+      action: () => { onSelectTask(task.id); handleStartEdit(task); },
+    },
+    {
+      label: 'Dupliquer',
+      icon: <Copy className="w-3.5 h-3.5" />,
+      action: () => onDuplicate(task.id),
+    },
+    {
+      label: 'Ajouter une sous-tâche',
+      icon: <Plus className="w-3.5 h-3.5" />,
+      action: () => onAddTask(task.id),
+    },
+    {
+      label: 'Monter',
+      icon: <ArrowUp className="w-3.5 h-3.5" />,
+      action: () => onMoveTask(task.id, 'up'),
+      divider: true,
+    },
+    {
+      label: 'Descendre',
+      icon: <ArrowDown className="w-3.5 h-3.5" />,
+      action: () => onMoveTask(task.id, 'down'),
+    },
+    {
+      label: 'Supprimer',
+      icon: <Trash2 className="w-3.5 h-3.5" />,
+      action: () => onDeleteTask(task.id),
+      danger: true,
+      divider: true,
+    },
+  ];
 
   const renderTask = (task: GanttTask, depth = 0) => {
     const children = tasks.filter(tk => tk.parentId === task.id);
@@ -139,7 +191,6 @@ export const Sidebar: React.FC<Props> = ({
 
     return (
       <div key={task.id}>
-        {/* Drop indicator — above */}
         {dropPos === 'before' && dragId !== task.id && (
           <div className="h-0.5 mx-2 rounded-full" style={{ background: 'rgb(var(--primary))' }} />
         )}
@@ -155,6 +206,7 @@ export const Sidebar: React.FC<Props> = ({
             const pos: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
             handleDrop(e, task.id, pos);
           }}
+          onContextMenu={e => openContextMenu(e, task.id)}
           className={`relative flex items-center gap-1 px-2 cursor-pointer transition-all group ${
             isSelected
               ? 'bg-primary/15 border-r-2 border-primary'
@@ -169,13 +221,11 @@ export const Sidebar: React.FC<Props> = ({
           onMouseLeave={() => setHoveredId(null)}
           onClick={() => onSelectTask(task.id === selectedTaskId ? null : task.id)}
         >
-          {/* Drag handle */}
           <GripVertical
             className="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-40 transition-opacity cursor-grab active:cursor-grabbing"
             style={{ color: 'rgb(var(--fg))' }}
           />
 
-          {/* Collapse toggle */}
           <button
             className={`flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-fg/40 hover:text-fg/80 transition-colors ${
               hasChildren ? 'visible' : 'invisible'
@@ -192,13 +242,11 @@ export const Sidebar: React.FC<Props> = ({
             )}
           </button>
 
-          {/* Color dot */}
           <div
             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: task.color }}
           />
 
-          {/* Name */}
           <div className="flex-1 min-w-0">
             {isEditing ? (
               <input
@@ -234,7 +282,6 @@ export const Sidebar: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Actions on hover */}
           <div
             className={`flex items-center gap-0.5 flex-shrink-0 transition-opacity ${
               hoveredId === task.id || isSelected ? 'opacity-100' : 'opacity-0'
@@ -263,12 +310,10 @@ export const Sidebar: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Drop indicator — below */}
         {dropPos === 'after' && dragId !== task.id && (
           <div className="h-0.5 mx-2 rounded-full" style={{ background: 'rgb(var(--primary))' }} />
         )}
 
-        {/* Children */}
         {hasChildren && !isCollapsed && children.map(child => renderTask(child, depth + 1))}
       </div>
     );
@@ -278,10 +323,9 @@ export const Sidebar: React.FC<Props> = ({
 
   return (
     <div
-      className="w-[300px] flex-shrink-0 flex flex-col overflow-hidden"
-      style={{ background: 'rgb(var(--bg-card))', borderRight: '1px solid rgb(var(--line) / 0.1)' }}
+      className="flex-shrink-0 flex flex-col overflow-hidden"
+      style={{ width, background: 'rgb(var(--bg-card))', borderRight: '1px solid rgb(var(--line) / 0.1)' }}
     >
-      {/* Header */}
       <div
         className="px-3 py-2 flex items-center justify-between"
         style={{ borderBottom: '1px solid rgb(var(--line) / 0.1)' }}
@@ -290,10 +334,10 @@ export const Sidebar: React.FC<Props> = ({
         <span className="text-xs text-fg/30">{tasks.length}</span>
       </div>
 
-      {/* Task list */}
       <div
         className="flex-1 overflow-y-auto"
         onDragOver={e => e.preventDefault()}
+        onContextMenu={e => openContextMenu(e, null)}
       >
         {tasks.length === 0 && (
           <div className="flex flex-col items-center justify-center h-40 gap-2 text-fg/30">
@@ -303,7 +347,6 @@ export const Sidebar: React.FC<Props> = ({
         {rootTasks.map(tk => renderTask(tk))}
       </div>
 
-      {/* Add task button */}
       <div className="p-2" style={{ borderTop: '1px solid rgb(var(--line) / 0.1)' }}>
         <button
           onClick={() => onAddTask()}
@@ -328,6 +371,29 @@ export const Sidebar: React.FC<Props> = ({
           {t.ajouterTache}
         </button>
       </div>
+
+      {ctxMenu && (() => {
+        if (ctxMenu.taskId === null) {
+          return (
+            <ContextMenu
+              x={ctxMenu.x}
+              y={ctxMenu.y}
+              items={emptyAreaMenuItems}
+              onClose={() => setCtxMenu(null)}
+            />
+          );
+        }
+        const task = tasks.find(tk => tk.id === ctxMenu.taskId);
+        if (!task) return null;
+        return (
+          <ContextMenu
+            x={ctxMenu.x}
+            y={ctxMenu.y}
+            items={buildMenuItems(task)}
+            onClose={() => setCtxMenu(null)}
+          />
+        );
+      })()}
     </div>
   );
 };

@@ -16,7 +16,7 @@ export const t = {
   comparaison: 'Comparaison',
 
   // Toolbar - Zoom
-  zoom1Jour: '1 Jour',
+  zoom1Jour: 'Jour',
   zoomSemaine: 'Semaine',
   zoomMois: 'Mois',
   zoomTrimestre: 'Trimestre',
@@ -28,6 +28,10 @@ export const t = {
   themeSolarized: 'Solarized',
   themeOwl: 'Night Owl',
   themeNord: 'Nord',
+  themeDracula: 'Dracula',
+  themeMonokai: 'Monokai',
+  themeRosepine: 'Rosé Pine',
+  themeCatppuccin: 'Catppuccin',
 
   // Toolbar - Export
   exporterPDF: 'Exporter en PDF',
@@ -116,6 +120,8 @@ export const t = {
   styleZebre: 'Zébré',
   styleBrillant: 'Brillant',
   styleNeon: 'Néon',
+  styleSketchy: 'Croquis',
+  styleShadow3d: '3D Relief',
   jalon: 'Jalon (losange)',
   jalonForce: 'Forcer en jalon',
   styleOverride: 'Style personnalisé',

@@ -84,6 +84,70 @@
   --danger: 191 97 106;
 }
 
+.theme-dracula {
+  color-scheme: dark;
+  --bg-base: 40 42 54;
+  --bg-card: 33 34 44;
+  --bg-elevated: 48 50 65;
+  --fg: 248 248 242;
+  --line: 248 248 242;
+  --primary: 189 147 249;
+  --primary-hover: 155 109 220;
+  --secondary: 255 121 198;
+  --accent: 139 233 253;
+  --success: 80 250 123;
+  --warning: 241 250 140;
+  --danger: 255 85 85;
+}
+
+.theme-monokai {
+  color-scheme: dark;
+  --bg-base: 39 40 34;
+  --bg-card: 47 48 40;
+  --bg-elevated: 57 58 50;
+  --fg: 248 248 242;
+  --line: 248 248 242;
+  --primary: 249 38 114;
+  --primary-hover: 220 30 90;
+  --secondary: 166 226 46;
+  --accent: 102 217 239;
+  --success: 166 226 46;
+  --warning: 230 219 116;
+  --danger: 249 38 114;
+}
+
+.theme-rosepine {
+  color-scheme: dark;
+  --bg-base: 25 23 36;
+  --bg-card: 31 29 46;
+  --bg-elevated: 38 35 58;
+  --fg: 224 222 244;
+  --line: 224 222 244;
+  --primary: 196 167 231;
+  --primary-hover: 165 130 205;
+  --secondary: 235 188 186;
+  --accent: 156 207 216;
+  --success: 49 116 143;
+  --warning: 246 193 119;
+  --danger: 235 111 146;
+}
+
+.theme-catppuccin {
+  color-scheme: dark;
+  --bg-base: 30 30 46;
+  --bg-card: 36 36 54;
+  --bg-elevated: 49 50 68;
+  --fg: 205 214 244;
+  --line: 205 214 244;
+  --primary: 203 166 247;
+  --primary-hover: 168 130 215;
+  --secondary: 245 194 231;
+  --accent: 137 220 235;
+  --success: 166 227 161;
+  --warning: 249 226 175;
+  --danger: 243 139 168;
+}
+
 /* ── Base styles ─────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; }
 
